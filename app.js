@@ -168,7 +168,7 @@ bot.on("text", async (ctx) => {
         await ctx.reply("پروژه ثبت شد ✅ \n پس از تایید شدن پروژه ارتباط با ما برقرار خواهد شد")
         await ctx.telegram.sendMessage(
             ADMIN_ID,
-            `یک سفارش ${boughts.name}\n تشریح پروژه :  ${text}`,
+            `یک سفارش ${boughts.name}\n تشریح پروژه :  ${text} \n آیدی فرد : ${user.name}`,
             Markup.inlineKeyboard([
                 [Markup.button.callback("تایید سفارش", `accept_${order._id}`)]
             ])
