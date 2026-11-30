@@ -220,7 +220,7 @@ bot.on("text", async (ctx) => {
             ])
         )
         return
-    }
+    
 
     if (step === "delete") {
         const orderId = text.trim()
