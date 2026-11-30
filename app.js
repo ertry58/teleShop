@@ -24,37 +24,7 @@ bot.use(session({
     },
     defaultSession: () => ({})
 }))
-const requests = new Map()
 
-bot.use(async (ctx, next) => {
-    if (!ctx.from) return
-
-    const userId = ctx.from.id
-    const now = Date.now()
-
-    const limit = 10
-    const timeWindow = 10 * 500
-
-    const data = requests.get(userId) || {
-        count: 0,
-        startTime: now
-    }
-
-    if (now - data.startTime > timeWindow) {
-        data.count = 0
-        data.startTime = now
-    }
-
-    data.count++
-
-    requests.set(userId, data)
-
-    if (data.count > limit) {
-        return ctx.reply("تعداد درخواست‌های شما بیش از حد مجاز است. کمی صبر کنید.")
-    }
-
-    return next()
-})
 bot.use(async (ctx, next) => {
 
     const user = await User.findOne({
