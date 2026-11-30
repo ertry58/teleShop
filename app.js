@@ -33,7 +33,7 @@ bot.use(async (ctx, next) => {
     const now = Date.now()
 
     const limit = 10
-    const timeWindow = 10 * 1000
+    const timeWindow = 10 * 500
 
     const data = requests.get(userId) || {
         count: 0,
