@@ -26,6 +26,26 @@ bot.use(session({
     },
     defaultSession: () => ({})
 }))
+bot.use(async (ctx, next) => {
+    if (!ctx.from) return
+
+    const user = await User.findOne({
+        telegramId: ctx.from.id
+    })
+
+    if (user?.banned) {
+        if (ctx.callbackQuery) {
+            return ctx.reply(
+                "شما اجازه استفاده از ربات را ندارید",
+                { show_alert: true }
+            )
+        }
+
+        return ctx.reply("شما اجازه استفاده از ربات را ندارید")
+    }
+
+    return next()
+})
 
 bot.catch((err, ctx) => {
     console.error("Bot error در", ctx.updateType, err)
@@ -40,11 +60,22 @@ bot.command("start", async (ctx) => {
     if (!isThere) {
         await new User({
             telegramId: ctx.from.id,
-            name: ctx.from.username
+            name: ctx.from.username,
+            banned: false
         }).save()
         return ctx.reply(`اکانت شما ساخته شد ${ctx.from.first_name}`)
     }
     return ctx.reply(`شما اکانت دارید ${isThere.name}`)
+})
+bot.command("ban",async(ctx)=>{
+    const user = await User.findOne({telegramId : ctx.from.id})
+    if (!user || !user.admin) {
+        return ctx.reply("شما ادمین نیستید")
+    }
+    const targetId = Number(ctx.message.text.split(" ")[1])
+    const target = await User.findOne({ telegramId: targetId })
+    target.banned = true 
+    await target.save()
 })
 
 bot.command("addAdmin", async (ctx) => {
@@ -239,6 +270,7 @@ bot.action(/^bought_(.+)$/, async (ctx) => {
     await ctx.answerCbQuery()
     const boughts = await Product.findById(ctx.match[1])
     const user = await User.findOne({ telegramId: ctx.from.id })
+    const orders = await Order.findOne({name: ctx.from.username})
 
     if (!user) {
         return ctx.reply("شما ثبت نام نکردید")
@@ -246,6 +278,7 @@ bot.action(/^bought_(.+)$/, async (ctx) => {
     if (!boughts) {
         return ctx.reply("این محصول وجود ندارد")
     }
+
 
     user.cart.push({ product: boughts._id })
     await user.save()
