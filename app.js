@@ -180,22 +180,22 @@ bot.on("text", async (ctx) => {
         return ctx.reply("محصول ذخیره شد ✅")
     }
 
-    if (step === "project") {
-        const existingOrder = await Order.findOne({
-    user: user._id,
-    status: "در انتظار تایید"
-})
 
-if (existingOrder) {
-    return ctx.reply("شما یک سفارش در حال بررسی دارید.")
-}
         const boughts = await Product.findById(ctx.session.productId)
         const user = await User.findOne({ telegramId: ctx.from.id })
         if (!boughts || !user) {
             ctx.session.step = null
             return ctx.reply("مشکلی پیش اومد، دوباره از پنل سفارش بده")
         }
+           const existingOrder = await Order.findOne({
+        user: user._id,
+        status: "در انتظار تایید"
+    })
 
+    if (existingOrder) {
+        ctx.session.step = null
+        return ctx.reply("شما یک سفارش در حال بررسی دارید.")
+    }
         ctx.session.project = text
         ctx.session.step = null   
 
