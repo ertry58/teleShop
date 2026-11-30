@@ -80,7 +80,7 @@ bot.catch((err, ctx) => {
 })
 
 bot.command("start", async (ctx) => {
-    name : ctx.from.username
+    name = ctx.from.username
     if (ctx.from.is_bot) {
         return ctx.reply("ربات ها اجازه ثبت نام ندارند")
     }
@@ -91,7 +91,7 @@ bot.command("start", async (ctx) => {
     if (!isThere) {
         await new User({
             telegramId: ctx.from.id || ctx.from.first_name,
-            name: ctx.from.username,
+            name,
             banned: false
         }).save()
 
