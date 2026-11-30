@@ -56,7 +56,6 @@ bot.use(async (ctx, next) => {
     return next()
 })
 bot.use(async (ctx, next) => {
-    if (!ctx.from) return
 
     const user = await User.findOne({
         telegramId: ctx.from.id
@@ -80,7 +79,6 @@ bot.catch((err, ctx) => {
     console.error("Bot error در", ctx.updateType, err)
 })
 
-// ---------- دستورها ----------
 bot.command("start", async (ctx) => {
     if (ctx.from.is_bot) {
         return ctx.reply("ربات ها اجازه ثبت نام ندارند")
@@ -169,12 +167,10 @@ ${products.join("\n")}`
     return ctx.reply(result.join("\n\n"))
 })
 
-// ---------- همه‌ی پیام‌های متنی در یک هندلر (بر اساس step) ----------
 bot.on("text", async (ctx) => {
     const step = ctx.session.step
     const text = ctx.message.text
 
-    // --- افزودن محصول (ادمین) ---
     if (step === "productName") {
         ctx.session.productName = text
         ctx.session.step = "price"
@@ -207,7 +203,6 @@ bot.on("text", async (ctx) => {
         return ctx.reply("محصول ذخیره شد ✅")
     }
 
-    // --- توضیحات پروژه‌ی مشتری ---
     if (step === "project") {
         const existingOrder = await Order.findOne({
     user: user._id,
@@ -225,7 +220,7 @@ if (existingOrder) {
         }
 
         ctx.session.project = text
-        ctx.session.step = null   // مهم: وگرنه هر پیام بعدی یه سفارش جدید می‌سازه
+        ctx.session.step = null   
 
         const order = new Order({
             items: [{
@@ -393,7 +388,6 @@ bot.action("delete", async (ctx) => {
     return ctx.reply("شناسه سفارش را وارد کنید")
 })
 
-// ---------- اجرا با webhook ----------
 async function main() {
     await mongoose.connect(MONGODB_URI)
     console.log("MongoDB connected")
@@ -401,7 +395,7 @@ async function main() {
     const app = express()
     const hookPath = `/telegraf/${bot.secretPathComponent()}`
 
-    app.get("/", (req, res) => res.send("ok"))   // برای UptimeRobot
+    app.get("/", (req, res) => res.send("ok")) 
     app.use(bot.webhookCallback(hookPath))
     app.listen(PORT, () => console.log("listening on", PORT))
 
