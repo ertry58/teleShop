@@ -35,7 +35,7 @@ bot.use(async (ctx, next) => {
 
     if (user?.banned) {
         if (ctx.callbackQuery) {
-            return ctx.reply(
+            return ctx.answerCbQuery(
                 "شما اجازه استفاده از ربات را ندارید",
                 { show_alert: true }
             )
@@ -73,9 +73,15 @@ bot.command("ban",async(ctx)=>{
         return ctx.reply("شما ادمین نیستید")
     }
     const targetId = Number(ctx.message.text.split(" ")[1])
+    if(!targetId){
+        return ctx.reply("فرد مورد نظر پیدا نشد")
+    }
     const target = await User.findOne({ telegramId: targetId })
+    
     target.banned = true 
     await target.save()
+    ctx.reply("این فرد با موفقیت بن شد")
+    ctx.telegram.sendMessage(targetId , "شما توسط ادمین های ما بن شدید")
 })
 
 bot.command("addAdmin", async (ctx) => {
