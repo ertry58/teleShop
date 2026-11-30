@@ -10,7 +10,8 @@ cart: [{
     },
     quantity: Number,
     
-}],    admin : {type : Boolean , default: false}
+}],    admin : {type : Boolean , default: false},
+banned : {type : Boolean , required : true}
 })
 const productSchema = new mongoose.Schema({
     name: {
