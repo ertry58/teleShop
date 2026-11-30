@@ -82,7 +82,7 @@ bot.command("ban",async(ctx)=>{
     const target = await User.findOne({ telegramId: targetId })
     
     target.banned = true 
-    await User.save()
+    await target.save()
     ctx.reply("این فرد با موفقیت بن شد")
     ctx.telegram.sendMessage(targetId , "شما توسط ادمین های ما بن شدید")
 })
