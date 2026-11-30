@@ -4,12 +4,10 @@ const express = require("express")
 const mongoose = require("mongoose")
 const { User, Product, Order } = require("./database")
 
-// ---------- تنظیمات از متغیرهای محیطی ----------
 const BOT_TOKEN = process.env.BOT_TOKEN
 const MONGODB_URI = process.env.MONGODB_URI
 const ADMIN_ID = Number(process.env.ADMIN_ID || 7477737647)
 const PORT = process.env.PORT || 3000
-// دامنه‌ی سرویس، بدون https:// ، مثل my-order-bot.zeabur.app
 const DOMAIN = (process.env.WEBHOOK_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/+$/, "")
 
 if (!BOT_TOKEN || !MONGODB_URI || !DOMAIN) {
@@ -213,7 +211,6 @@ bot.on("text", async (ctx) => {
         return
     }
 
-    // --- حذف سفارش توسط مشتری ---
     if (step === "delete") {
         const orderId = text.trim()
         if (!mongoose.isValidObjectId(orderId)) {
@@ -223,7 +220,6 @@ bot.on("text", async (ctx) => {
         if (!order || !order.user) {
             return ctx.reply("سفارش پیدا نشد")
         }
-        // فقط صاحب سفارش (یا ادمین) می‌تونه حذف کنه
         if (order.user.telegramId !== ctx.from.id && ctx.from.id !== ADMIN_ID) {
             return ctx.reply("سفارش پیدا نشد")
         }
@@ -241,10 +237,8 @@ bot.on("text", async (ctx) => {
         ctx.session = {}
         return ctx.reply("سفارش با موفقیت حذف شد")
     }
-    // اگه هیچ stepی فعال نبود، پیام نادیده گرفته میشه
 })
 
-// ---------- دکمه‌ها ----------
 bot.action("products", async (ctx) => {
     await ctx.answerCbQuery()
     const products = await Product.find()
@@ -318,7 +312,6 @@ bot.action(/^accept_(.+)$/, async (ctx) => {
 
 bot.action(/^myorde_(.+)$/, async (ctx) => {
     await ctx.answerCbQuery()
-    // به‌جای آیدی داخل دکمه، از آیدی خود کاربر استفاده می‌کنیم
     const user = await User.findOne({ telegramId: ctx.from.id })
     if (!user) {
         return ctx.reply("حساب کاربری پیدا نشد.")
