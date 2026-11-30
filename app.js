@@ -187,15 +187,17 @@ bot.on("text", async (ctx) => {
         ctx.session.step = null
         return ctx.reply("محصول ذخیره شد ✅")
     }
+    if (step === "projectDescription") {
 
+    const boughts = await Product.findById(ctx.session.productId)
+    const user = await User.findOne({ telegramId: ctx.from.id })
 
-        const boughts = await Product.findById(ctx.session.productId)
-        const user = await User.findOne({ telegramId: ctx.from.id })
-        if (!boughts || !user) {
-            ctx.session.step = null
-            return ctx.reply("مشکلی پیش اومد، دوباره از پنل سفارش بده")
-        }
-           const existingOrder = await Order.findOne({
+    if (!boughts || !user) {
+        ctx.session.step = null
+        return ctx.reply("مشکلی پیش اومد، دوباره از پنل سفارش بده")
+    }
+
+    const existingOrder = await Order.findOne({
         user: user._id,
         status: "در انتظار تایید"
     })
@@ -204,31 +206,41 @@ bot.on("text", async (ctx) => {
         ctx.session.step = null
         return ctx.reply("شما یک سفارش در حال بررسی دارید.")
     }
-        ctx.session.project = text
-        ctx.session.step = null   
 
-        const order = new Order({
-            items: [{
-                product: boughts._id,
-                price: boughts.price
-            }],
-            user: user._id,
-            totalPrice: boughts.price,
-            status: "در انتظار تایید",
-            projectDescription: text
-        })
-        await order.save()
+    const order = new Order({
+        items: [{
+            product: boughts._id,
+            price: boughts.price,
+            quantity: 1
+        }],
+        user: user._id,
+        totalPrice: boughts.price,
+        status: "در انتظار تایید",
+        projectDescription: text
+    })
 
-        await ctx.reply("پروژه ثبت شد ✅ \n پس از تایید شدن پروژه ارتباط با ما برقرار خواهد شد")
-        await ctx.telegram.sendMessage(
-            ADMIN_ID,
-            `یک سفارش ${boughts.name}\n تشریح پروژه :  ${text} \n آیدی فرد : ${user.name}`,
-            Markup.inlineKeyboard([
-                [Markup.button.callback("تایید سفارش", `accept_${order._id}`)],
-                [Markup.button.callback("لغو سفارش", `delete_${order._id}`)]
-            ])
-        )
+    await order.save()
 
+    ctx.session.step = null
+
+    await ctx.reply("پروژه ثبت شد ✅\nپس از تایید شدن پروژه ارتباط با ما برقرار خواهد شد")
+
+    await ctx.telegram.sendMessage(
+        ADMIN_ID,
+        `یک سفارش ${boughts.name}
+تشریح پروژه: ${text}
+نام مشتری: ${user.name}
+آیدی تلگرام: ${user.telegramId}`,
+        Markup.inlineKeyboard([
+            [Markup.button.callback("تایید سفارش", `accept_${order._id}`)],
+            [Markup.button.callback("لغو سفارش", `delete_${order._id}`)]
+        ])
+    )
+
+    return
+}
+
+    
     
 
     if (step === "delete") {
@@ -257,6 +269,7 @@ bot.on("text", async (ctx) => {
         ctx.session = {}
         return ctx.reply("سفارش با موفقیت حذف شد")
     }
+    if (!step) return
 })
 
 bot.action("products", async (ctx) => {
