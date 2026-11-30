@@ -4,12 +4,10 @@ const express = require("express")
 const mongoose = require("mongoose")
 const { User, Product, Order } = require("./database")
 
-// ---------- تنظیمات از متغیرهای محیطی ----------
 const BOT_TOKEN = process.env.BOT_TOKEN
 const MONGODB_URI = process.env.MONGODB_URI
 const ADMIN_ID = Number(process.env.ADMIN_ID || 7477737647)
 const PORT = process.env.PORT || 3000
-// دامنه‌ی سرویس، بدون https:// ، مثل my-order-bot.zeabur.app
 const DOMAIN = (process.env.WEBHOOK_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/+$/, "")
 
 if (!BOT_TOKEN || !MONGODB_URI || !DOMAIN) {
@@ -57,7 +55,6 @@ bot.catch((err, ctx) => {
     console.error("Bot error در", ctx.updateType, err)
 })
 
-// ---------- دستورها ----------
 bot.command("start", async (ctx) => {
     if (ctx.from.is_bot) {
         return ctx.reply("ربات ها اجازه ثبت نام ندارند")
@@ -146,12 +143,10 @@ ${products.join("\n")}`
     return ctx.reply(result.join("\n\n"))
 })
 
-// ---------- همه‌ی پیام‌های متنی در یک هندلر (بر اساس step) ----------
 bot.on("text", async (ctx) => {
     const step = ctx.session.step
     const text = ctx.message.text
 
-    // --- افزودن محصول (ادمین) ---
     if (step === "productName") {
         ctx.session.productName = text
         ctx.session.step = "price"
@@ -194,8 +189,7 @@ bot.on("text", async (ctx) => {
         }
 
         ctx.session.project = text
-        ctx.session.step = null   // مهم: وگرنه هر پیام بعدی یه سفارش جدید می‌سازه
-
+        ctx.session.step = null 
         const order = new Order({
             items: [{
                 product: boughts._id,
@@ -219,7 +213,6 @@ bot.on("text", async (ctx) => {
         return
     }
 
-    // --- حذف سفارش توسط مشتری ---
     if (step === "delete") {
         const orderId = text.trim()
         if (!mongoose.isValidObjectId(orderId)) {
@@ -247,10 +240,8 @@ bot.on("text", async (ctx) => {
         ctx.session = {}
         return ctx.reply("سفارش با موفقیت حذف شد")
     }
-    // اگه هیچ stepی فعال نبود، پیام نادیده گرفته میشه
 })
 
-// ---------- دکمه‌ها ----------
 bot.action("products", async (ctx) => {
     await ctx.answerCbQuery()
     const products = await Product.find()
@@ -324,7 +315,6 @@ bot.action(/^accept_(.+)$/, async (ctx) => {
 
 bot.action(/^myorde_(.+)$/, async (ctx) => {
     await ctx.answerCbQuery()
-    // به‌جای آیدی داخل دکمه، از آیدی خود کاربر استفاده می‌کنیم
     const user = await User.findOne({ telegramId: ctx.from.id })
     if (!user) {
         return ctx.reply("حساب کاربری پیدا نشد.")
@@ -367,7 +357,6 @@ bot.action("delete", async (ctx) => {
     return ctx.reply("شناسه سفارش را وارد کنید")
 })
 
-// ---------- اجرا با webhook ----------
 async function main() {
     await mongoose.connect(MONGODB_URI)
     console.log("MongoDB connected")
