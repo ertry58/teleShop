@@ -80,9 +80,13 @@ bot.catch((err, ctx) => {
 })
 
 bot.command("start", async (ctx) => {
+    name : ctx.from.username
     if (ctx.from.is_bot) {
         return ctx.reply("ربات ها اجازه ثبت نام ندارند")
     }
+            if (!name) {
+    return ctx.reply("لطفا اگر یوزر نیم ندارید برای خود آنرا ست کنید زیرا برای ثبت سفارش به آن نیاز دارید، اکانت شما ثبت نشد")
+}
     const isThere = await User.findOne({ telegramId: ctx.from.id })
     if (!isThere) {
         await new User({
@@ -90,9 +94,7 @@ bot.command("start", async (ctx) => {
             name: ctx.from.username,
             banned: false
         }).save()
-        if (!name) {
-    return ctx.reply("لطفا اگر یوزر نیم ندارید برای خود آنرا ست کنید زیرا برای ثبت سفارش به آن نیاز دارید، اکانت شما ثبت نشد")
-}
+
         return ctx.reply(`اکانت شما ساخته شد ${ctx.from.first_name}`)
     }
     return ctx.reply(`شما اکانت دارید ${isThere.name}`)
