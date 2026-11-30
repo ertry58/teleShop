@@ -69,16 +69,24 @@ bot.command("start", async (ctx) => {
     }
     return ctx.reply(`شما اکانت دارید ${isThere.name}`)
 })
+bot.command("users", async (ctx) => {
+    const users = await Users.find({})
+
+    const memberNum = users.length
+
+    ctx.reply(`تعداد کاربران: ${memberNum}`)
+})
 bot.command("ban",async(ctx)=>{
     const user = await User.findOne({telegramId : ctx.from.id})
     if (!user || !user.admin) {
         return ctx.reply("شما ادمین نیستید")
     }
-    const targetId = Number(ctx.message.text.split(" ")[1])
+        const targetId = Number(ctx.message.text.split(" ")[1])
+
     if(!targetId){
         return ctx.reply("فرد مورد نظر پیدا نشد")
     }
-    const target = await User.findOne({ telegramId: targetId })
+    const target = await User.findOne({ name: targetId })
     
     target.banned = true 
     await target.save()
@@ -216,10 +224,11 @@ bot.on("text", async (ctx) => {
             ADMIN_ID,
             `یک سفارش ${boughts.name}\n تشریح پروژه :  ${text} \n آیدی فرد : ${user.name}`,
             Markup.inlineKeyboard([
-                [Markup.button.callback("تایید سفارش", `accept_${order._id}`)]
+                [Markup.button.callback("تایید سفارش", `accept_${order._id}`)],
+                [Markup.button.callback("لغو سفارش", `delete_${order._id}`)]
             ])
         )
-        return
+
     
 
     if (step === "delete") {
