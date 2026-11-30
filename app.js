@@ -143,6 +143,8 @@ ${products.join("\n")}`
 })
 
 bot.on("text", async (ctx) => {
+      console.log("TEXT RECEIVED:", ctx.message.text)
+    console.log("CURRENT STEP:", ctx.session.step)
     const step = ctx.session.step
     const text = ctx.message.text
 
