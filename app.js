@@ -86,7 +86,7 @@ bot.command("start", async (ctx) => {
     const isThere = await User.findOne({ telegramId: ctx.from.id })
     if (!isThere) {
         await new User({
-            telegramId: ctx.from.id,
+            telegramId: ctx.from.id || ctx.from.first_name,
             name: ctx.from.username,
             banned: false
         }).save()
