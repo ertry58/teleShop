@@ -50,7 +50,7 @@ bot.catch((err, ctx) => {
 })
 
 bot.command("start", async (ctx) => {
-    name = ctx.from.username
+    const name = ctx.from.username
     if (ctx.from.is_bot) {
         return ctx.reply("ربات ها اجازه ثبت نام ندارند")
     }
