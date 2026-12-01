@@ -86,7 +86,7 @@ bot.command("ban",async(ctx)=>{
     if(!targetId){
         return ctx.reply("فرد مورد نظر پیدا نشد")
     }
-    const target = await User.findOne({ name: targetId })
+    const target = await User.findOne({ telegramId: targetId })
     
     target.banned = true 
     await target.save()
