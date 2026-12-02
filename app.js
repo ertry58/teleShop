@@ -70,7 +70,7 @@ bot.command("start", async (ctx) => {
     return ctx.reply(`شما اکانت دارید ${isThere.name}`)
 })
 bot.command("users", async (ctx) => {
-    const users = await Users.find({})
+    const users = await User.find({})
 
     const memberNum = users.length
 
