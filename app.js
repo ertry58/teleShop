@@ -149,7 +149,46 @@ ${products.join("\n")}`
 
     return ctx.reply(result.join("\n\n"))
 })
+bot.command("end",async(ctx)=>{
+const targetId = ctx.message.text.split(" ")[1]
+    const target = await Order.findOne({ _id: targetId })
+    ctx.reply("از پایان یافتن این سفارش مطمئن هستید؟",Markup.inlineKeyboard([
+        [
+            Markup.button.callback("بله",`yes_${target._id}`)
+        ],
+        [
+            Markup.button.callback("خیر","no")
+        ]
+    ]))    
+})
+bot.action(/^yes_(.+)$/, async (ctx) => {
+    await ctx.answerCbQuery()
 
+    const order = await Order.findById(ctx.match[1])
+
+    if (!order) {
+        return ctx.reply("سفارش پیدا نشد")
+    }
+
+    const user = await User.findById(order.user)
+
+    if (!user) {
+        return ctx.reply("کاربر این سفارش پیدا نشد")
+    }
+
+    order.status = "پایان یافته"
+    await order.save()
+
+    await ctx.telegram.sendMessage(
+        user.telegramId,
+        "پروژه شما با موفقیت به اتمام رسید"
+    )
+
+    return ctx.reply("سفارش با موفقیت پایان یافت")
+})
+bot.action("no",async(ctx)=>{
+    ctx.answerCbQuery("لغو شد")
+})
 bot.on("text", async (ctx) => {
       console.log("TEXT RECEIVED:", ctx.message.text)
     console.log("CURRENT STEP:", ctx.session.step)
