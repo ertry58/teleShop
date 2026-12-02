@@ -126,28 +126,43 @@ bot.command("panel", async (ctx) => {
 
 bot.command("customers", async (ctx) => {
     const user = await User.findOne({ telegramId: ctx.from.id })
+
     if (!user || !user.admin) {
         return ctx.reply("شما اجازه دسترسی به این بخش را ندارید")
     }
-    const customers = await User.find({
-        "cart.0": { $exists: true }
-    }).populate("cart.product", "name price")
 
-    if (customers.length === 0) {
-        return ctx.reply("هیچ مشتریی وجود ندارد")
+    const customers = await User.find({})
+
+    const result = await Promise.all(customers.map(async (customer) => {
+        const orders = await Order.find({ user: customer._id })
+            .populate("items.product", "name price")
+
+        if (orders.length === 0) return null
+
+        const orderDetails = orders.map(order => {
+            const products = order.items.map(item =>
+                `${item.product?.name || "محصول حذف‌شده"}`
+            )
+
+            return `🆔 شناسه سفارش: ${order._id}
+📦 محصولات:
+${products.join("\n")}
+📌 وضعیت: ${order.status}`
+        })
+
+        return `👤 نام: ${customer.name}
+🆔 شناسه تلگرام: ${customer.telegramId}
+
+${orderDetails.join("\n\n")}`
+    }))
+
+    const finalResult = result.filter(Boolean)
+
+    if (finalResult.length === 0) {
+        return ctx.reply("هیچ سفارشی وجود ندارد")
     }
 
-    const result = customers.map(customer => {
-        const products = customer.cart.map(item =>
-            `${item.product?.name || "محصول حذف‌شده"} × ${item.quantity}`
-        )
-        return `👤 نام: ${customer.name}
-🆔 شناسه: ${customer.telegramId}
-📦 محصولات:
-${products.join("\n")}`
-    })
-
-    return ctx.reply(result.join("\n\n"))
+    return ctx.reply(finalResult.join("\n\n"))
 })
 bot.command("end",async(ctx)=>{
 const targetId = ctx.message.text.split(" ")[1]
