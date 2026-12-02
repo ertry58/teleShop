@@ -315,7 +315,7 @@ bot.action(/^bought_(.+)$/, async (ctx) => {
 
     user.cart.push({ product: boughts._id })
     await user.save()
-    ctx.session.step = "project"
+    ctx.session.step = "projectDescription"
     ctx.session.productId = boughts._id.toString()
     return ctx.reply("لطفا توضیحات پروژه را ارسال کنید")
 })
