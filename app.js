@@ -120,7 +120,7 @@ bot.command("addProduct", async (ctx) => {
 bot.command("panel", async (ctx) => {
     await ctx.reply("به پنل کاربری خوش آمدید ", Markup.inlineKeyboard([
         [Markup.button.callback("مشاهده محصولات 🛒", "products")],
-        [Markup.button.callback("سفارش های من", `myorde_${ctx.from.id}`)]
+        [Markup.button.callback("سفارش های من 📋", `myorde_${ctx.from.id}`)]
     ]))
 })
 
