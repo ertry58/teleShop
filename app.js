@@ -76,6 +76,28 @@ bot.command("users", async (ctx) => {
 
     ctx.reply(`تعداد کاربران: ${memberNum}`)
 })
+bot.command("send", async (ctx) => {
+    const message = ctx.message.text.split(" ").slice(1).join(" ")
+
+    if (!message) {
+        return ctx.reply("متن پیام را وارد کنید")
+    }
+
+    await ctx.telegram.sendMessage(
+        "@naizProgram",
+        message,
+        Markup.inlineKeyboard([
+            [
+                Markup.button.url(
+                    "ثبت سفارش",
+                    "https://t.me/IraniBotShop_bot"
+                )
+            ]
+        ])
+    )
+
+    return ctx.reply("پیام با موفقیت ارسال شد")
+})
 bot.command("ban",async(ctx)=>{
     const user = await User.findOne({telegramId : ctx.from.id})
     if (!user || !user.admin) {
