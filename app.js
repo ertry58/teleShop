@@ -164,16 +164,20 @@ bot.command("customers", async (ctx) => {
 
         if (orders.length === 0) return null
 
-        const orderDetails = orders.map(order => {
-            const products = order.items.map(item =>
-                `${item.product?.name || "محصول حذف‌شده"}`
-            )
+        const orderDetails = orders
+            .filter(order => order.status !== "پایان یافته")
+            .map(order => {
+                const products = order.items.map(item =>
+                    `${item.product?.name || "محصول حذف‌شده"}`
+                )
 
-            return `🆔 شناسه سفارش: ${order._id}
+                return `🆔 شناسه سفارش: ${order._id}
 📦 محصولات:
 ${products.join("\n")}
 📌 وضعیت: ${order.status}`
-        })
+            })
+
+        if (orderDetails.length === 0) return null
 
         return `👤 نام: ${customer.name}
 🆔 شناسه تلگرام: ${customer.telegramId}
@@ -184,7 +188,7 @@ ${orderDetails.join("\n\n")}`
     const finalResult = result.filter(Boolean)
 
     if (finalResult.length === 0) {
-        return ctx.reply("هیچ سفارشی وجود ندارد")
+        return ctx.reply("هیچ سفارش فعالی وجود ندارد")
     }
 
     return ctx.reply(finalResult.join("\n\n"))
