@@ -78,7 +78,10 @@ bot.command("users", async (ctx) => {
 })
 bot.command("send", async (ctx) => {
     const message = ctx.message.text.split(" ").slice(1).join(" ")
-
+    const user = await User.findOne({ telegramId: ctx.from.id })
+       if (!user || !user.admin) {
+        return ctx.reply("شما اجازه دسترسی به این بخش را ندارید")
+    }
     if (!message) {
         return ctx.reply("متن پیام را وارد کنید")
     }
