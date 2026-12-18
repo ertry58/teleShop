@@ -34,7 +34,7 @@ bot.use(async (ctx, next) => {
     if (user?.banned) {
         if (ctx.callbackQuery) {
             return ctx.answerCbQuery(
-                "شما اجازه استفاده از ربات را ندارید",
+                "شما اجازه استفاده از ربات را ندارید.",
                 { show_alert: true }
             )
         }
